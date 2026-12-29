@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "百日千客 · 门店喜报",
+  "short_name": "门店喜报",
+  "lang": "zh-CN",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
