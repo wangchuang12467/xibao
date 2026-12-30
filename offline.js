@@ -1,10 +1,12 @@
 'use strict';
 // Only the fixed public assets of this app go into the cache.
 const prefix = 'men-dian-xibao-static-';
-const key = prefix+'1';
+const key = prefix+'2';
 const scope = self.registration.scope;
 const home = new URL('./',scope).href;
-const files = ['index.html','brand.svg','chevron.svg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','style.css?v=2','layout.js?v=2','read.js','app.js?v=2','sale.webp','poster-fast.woff2'].map(p=>new URL(p,scope).href);
+const files = ['index.html','brand.svg','chevron.svg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','style.css?v=3','layout.js?v=2','read.js','app.js?v=3','sale.webp','poster-fast.woff2'].map(p=>new URL(p,scope).href);
+// GitHub Pages also serves index.html at the extensionless address.
+const pages=new Set([home,files[0],new URL('index',scope).href]);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache = await caches.open(key);
  await cache.addAll(files.map(u=>new Request(u,{cache:'reload'})));
@@ -19,8 +21,7 @@ self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET')return;
  const url=new URL(event.request.url);
  if(url.origin!==self.location.origin)return;
- const isPage = event.request.mode==='navigate' &&
-   (url.origin+url.pathname===home||url.origin+url.pathname===files[0]);
+ const isPage = event.request.mode==='navigate' && pages.has(url.origin+url.pathname);
  const asset=isPage?files[0]:url.href;
  if(!files.includes(asset))return;
  event.respondWith((async()=>{

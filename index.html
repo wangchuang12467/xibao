@@ -15,10 +15,10 @@
 <link rel="icon" type="image/svg+xml" href="brand.svg">
 <link rel="preload" href="poster-fast.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="sale.webp" as="image">
-<link href="style.css?v=2" rel="stylesheet">
+<link href="style.css?v=3" rel="stylesheet">
 <script defer src="layout.js?v=2"></script>
 <script defer src="read.js"></script>
-<script defer src="app.js?v=2"></script>
+<script defer src="app.js?v=3"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -79,12 +79,14 @@
 <div id="caption" hidden><h2 id="copyHeading">成交喜报文案</h2><p id="copy" tabindex="0"></p></div>
 </div>
 <div id="dimensions">1440 × 2560 px · PNG</div>
-<div class="actions">
+<div class="actionDock">
+<div id="hint" role="status">正在加载喜报模板…</div>
+<div class="actions" role="group" aria-label="喜报操作" aria-describedby="hint">
 <button id="jump" class="outline">看预览</button>
 <button id="save" class="primary" disabled><svg><use href="#saveIcon"/></svg>保存图片</button>
 <button id="copyText" class="outline" disabled><svg><use href="#copyIcon"/></svg>复制文案</button>
 </div>
-<div id="hint" role="status">正在加载喜报模板…</div>
+</div>
 </div>
 </aside>
 </main>
@@ -93,7 +95,24 @@
 <textarea id="raw" rows="6" maxlength="7000" autocomplete="off" placeholder="店名：门店全名&#10;产品：品牌、型号和商品名&#10;数量：实际数量和单位&#10;实收：实际收款金额"></textarea>
 <p id="warning" role="alert" hidden></p><div class="dialogButtons"><button class="outline" data-close>取消</button><button class="primary" id="apply">填入表单</button></div></dialog>
 <dialog id="warn"><h2>清空当前喜报？</h2><p>将清空门店和商品信息，保留区域和客资来源。</p><div class="dialogButtons"><button class="outline" data-close>保留内容</button><button class="primary" id="erase">确认清空</button></div></dialog>
-<dialog id="light"><div class="rowhead"><h2 id="photoTitle">高清预览</h2><button data-close aria-label="关闭">×</button></div><img alt="喜报大图" id="large"><button id="download" class="primary">下载 PNG 图片</button></dialog>
+<dialog id="verify" aria-labelledby="verifyTitle">
+<div class="rowhead"><h2 id="verifyTitle">核对喜报</h2><button data-close aria-label="关闭">×</button></div>
+<div id="verifyStore"></div>
+<div id="verifySource"></div>
+<ul id="verifyItems"></ul>
+<div class="verifyTotal"><span id="verifyCount"></span><strong id="verifyTotal"></strong></div>
+<div class="dialogButtons"><button class="outline" id="editOrder">返回修改</button><button class="primary" id="approve">确认并保存</button></div>
+</dialog>
+<dialog id="light" aria-labelledby="photoTitle">
+<div class="rowhead"><h2 id="photoTitle">高清预览</h2><button data-close aria-label="关闭">×</button></div>
+<img alt="喜报大图" id="large">
+<p id="imageHelp" role="status" hidden></p>
+<div class="imageActions">
+<button id="imageShare" class="primary" hidden>系统分享</button>
+<button id="copyImage" class="outline" hidden>复制图片</button>
+<button id="download" class="outline">下载 PNG</button>
+</div>
+</dialog>
 <dialog id="manual"><div class="rowhead"><h2>选择文字复制</h2><button data-close aria-label="关闭">×</button></div><textarea id="manualText" rows="7" readonly aria-label="复制内容"></textarea></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

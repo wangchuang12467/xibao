@@ -77,6 +77,7 @@ function show(kind='picture'){
  for(const id of ['picture','words'])$(id).setAttribute('aria-pressed',String(kind===id));
  $('dimensions').textContent=kind==='picture'?'1440 × 2560 px · PNG':'百日千客 · '+action+'喜报';
 }
+function needsReview(){return !$('review').hidden&&!$('confirmed').checked}
 function render(){
  valid=false;$('save').disabled=$('copyText').disabled=true;
  if(!loaded)return;
@@ -93,10 +94,10 @@ function render(){
  }catch(e){issue=e.message;ReportLayout.draw($('canvas'),{...s,store:'请缩短文字',region:'',source:'',voucher:'',items:[{brand:'',model:'',name:''}],rule:'—'})}
  $('copy').textContent=issue?'填好门店和商品信息后，文案会显示在这里。':s.copy;
  if(!issue && $('confirmed').checked)note('');
- if(!$('review').hidden&&!$('confirmed').checked)issue||='请核对导入内容，勾选确认后保存。';
+ // A complete import can start an export. Approval is checked at the point of use.
  valid=!issue;
  $('save').disabled=$('copyText').disabled=!valid;
- $('hint').textContent=issue||(s.action+' '+s.count+' '+s.unit+'  ·  实收 '+s.total+' 元');
+ $('hint').textContent=issue||(needsReview()?'保存或复制时，请核对导入的订单':s.action+' '+s.count+' '+s.unit+'  ·  实收 '+s.total+' 元');
  $('hint').className=dirty&&issue?'error':'';
  if(!$('caption').hidden)show('words');
 }
@@ -180,7 +181,7 @@ $('apply').onclick=()=>{
      $('tickets').value=String(d.qty||'');$('voucher').value=d.product||'';
      $('price').value=d.price||'';$('face').value=d.face||'';
    }else fill(d.items);
-   buttons();$('review').hidden=false;note(d.note||'');changed();$('importDialog').close();toast('已填入，请核对下方内容');
+   buttons();$('review').hidden=false;note(d.note||'');changed();$('importDialog').close();toast(valid?'已填入，保存时可核对订单':'已填入，请补全订单信息');
  }catch(e){$('warning').textContent=e.message;$('warning').hidden=false}
 };
 document.addEventListener('paste',e=>{
@@ -203,27 +204,105 @@ const isPreview=['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 $('share').hidden=location.protocol==='file:'||isPreview;
 if(isPreview)document.querySelector('.local').textContent='电脑预览 · 此地址无法分享';
 $('share').onclick=()=>copy(location.origin+location.pathname,'已复制网址，不含订单信息');
-$('copyText').onclick=()=>{if(valid)copy(snapshot.copy,'文案已复制')};
-const touch=()=>navigator.maxTouchPoints>0||mobile();
-function enlarge(){
+function requestExport(kind){
  if(!loaded)return;
- if(!$('review').hidden&&!$('confirmed').checked){toast('请先核对导入的内容，再放大查看。');return}
- $('large').src=$('canvas').toDataURL('image/png');
+ if(!valid){
+   if(kind==='zoom' && !needsReview())enlarge();
+   else toast($('hint').textContent);
+   return
+ }
+ if(!needsReview()){finishExport(kind);return}
+ const s=snapshot;
+ $('verifyTitle').textContent='核对'+s.action+'信息';
+ $('verifyStore').textContent=s.store;
+ $('verifySource').textContent=s.region+' · '+s.source;
+ const lines=s.isVoucher
+   ? [[s.voucher,s.rule+' × '+s.count+' 张']]
+   : s.items.map(it=>[
+       [it.brand,it.name,it.model].filter(Boolean).join(' '),
+       it.qty+' '+it.unit+' · 实收 '+money(cents(it.amount))+' 元'
+     ]);
+ $('verifyItems').replaceChildren(...lines.map(([name,details])=>{
+   const li=document.createElement('li'),sum=document.createElement('span');
+   sum.textContent=details;li.append(name,sum);return li;
+ }));
+ $('verifyCount').textContent=s.action+' '+s.count+' '+s.unit;
+ $('verifyTotal').textContent='实收 '+s.total+' 元';
+ $('approve').textContent={save:'确认并保存',copy:'确认并复制',zoom:'确认并查看'}[kind];
+ $('approve').onclick=()=>{
+   $('verify').close();
+   if(!valid||JSON.stringify(compute())!==JSON.stringify(s)){toast('内容有变动，请重新核对');return}
+   $('confirmed').checked=true;render();
+   finishExport(kind);
+ };
+ $('verify').showModal()
+}
+$('editOrder').onclick=()=>{$('verify').close();$('editor').scrollIntoView({block:'start'})};
+function finishExport(kind){
+ if(!valid||needsReview())return;
+ if(kind==='copy')copy(snapshot.copy,'文案已复制');
+ else if(kind==='zoom'||touch())enlarge();
+ else save()
+}
+$('copyText').onclick=()=>requestExport('copy');
+$('zoom').onclick=()=>requestExport('zoom');
+$('save').onclick=()=>requestExport('save');
+const touch=()=>navigator.maxTouchPoints>0||mobile();
+const filename=()=>snapshot.store.replace(/[\\/:*?"<>|]/g,'')+'-'+action+'喜报.png';
+let imageFile=null;
+function imageHelp(message){
+ $('imageHelp').textContent=message;
+ $('imageHelp').hidden=!message
+}
+function enlarge(){
+ if(!loaded||needsReview())return;
+ const url=$('canvas').toDataURL('image/png');
+ if(!url.startsWith('data:image/png')){toast('图片生成失败，请重试');return}
+ $('large').src=url;
+ imageFile=null;
+ $('imageShare').hidden=$('copyImage').hidden=true;
  $('download').hidden=!valid;
- $('photoTitle').textContent=valid?(touch()?'长按图片可保存到相册':'高清喜报'):'预览 · 请先补全并核对信息';
- $('light').showModal()
+ $('photoTitle').textContent=valid?(touch()?'长按图片，保存到相册':'高清喜报'):'预览 · 请先补全并核对信息';
+ imageHelp(valid&&touch()?'也可下载 PNG 文件。':'');
+ $('light').showModal();
+ if(!valid||!touch())return;
+ // Use the exact preview PNG. Re-encoding the canvas asynchronously can delay the
+ // native actions until after a tap, or race the next order on a slow phone.
+ try{
+   const raw=atob(url.slice(url.indexOf(',')+1));
+   const bytes=new Uint8Array(raw.length);
+   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   imageFile=new File([bytes],filename(),{type:'image/png'});
+   if(window.ClipboardItem&&navigator.clipboard?.write)$('copyImage').hidden=false;
+   if(navigator.share&&navigator.canShare?.({files:[imageFile]}))$('imageShare').hidden=false;
+ }catch{/* The preview still supports long-press and download in embedded browsers. */}
+ if(!$('imageShare').hidden)imageHelp('点「系统分享」也可存储图像。');
+ else if(!$('copyImage').hidden)imageHelp('可复制图片，粘贴到聊天窗口。');
 }
-$('light').onclose=()=>$('large').removeAttribute('src');
-$('zoom').onclick=enlarge;
+$('light').onclose=()=>{imageFile=null;$('large').removeAttribute('src')};
+$('imageShare').onclick=async()=>{
+ if(!imageFile||!valid||needsReview())return;
+ try{await navigator.share({files:[imageFile]})}
+ catch(e){if(e.name!=='AbortError')imageHelp('无法打开系统分享，请长按图片保存或下载 PNG。')}
+};
+$('copyImage').onclick=async()=>{
+ if(!imageFile||!valid||needsReview())return;
+ try{
+   await navigator.clipboard.write([new ClipboardItem({'image/png':imageFile})]);
+   imageHelp('图片已复制，可以粘贴到聊天窗口。');
+ }catch{imageHelp('无法复制图片，请长按图片保存或下载 PNG。')}
+};
 function save(){
- if(!valid)return;
+ if(!valid||needsReview())return;
  const a=document.createElement('a');
- a.href=$('light').open?$('large').src:$('canvas').toDataURL('image/png');
- a.download=snapshot.store.replace(/[\\/:*?"<>|]/g,'')+'-'+action+'喜报.png';
+ const blobURL=imageFile?URL.createObjectURL(imageFile):null;
+ a.href=blobURL||($('light').open?$('large').src:$('canvas').toDataURL('image/png'));
+ a.download=filename();
  document.body.appendChild(a);a.click();a.remove();
+ if(blobURL)setTimeout(()=>URL.revokeObjectURL(blobURL),60000);
  if(!$('light').open)toast('已请求下载高清图片');
+ else if(touch())imageHelp('若没有弹出下载提示，请长按海报保存。')
 }
-$('save').onclick=()=>touch()?enlarge():save();
 $('download').onclick=save;
 clearFields();
 ReportLayout.font.then(()=>{if(loaded)render()});
