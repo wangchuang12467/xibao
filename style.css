@@ -129,28 +129,25 @@ aside{border:0;border-top:1px solid #f1e4e2}
 }
 @media(max-width:365px){:root{--pad:14px}.brand span{display:none}.actions button svg{display:none}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}button{transition:none}}
-.policy,.instructions,#fontsNotice{font-size:.875rem;color:#745047;line-height:1.6}
+.policy,.instructions{font-size:.875rem;color:#745047;line-height:1.6}
 .policy{margin-top:10px}
-#jumpFonts{font-size:.82rem;font-weight:500;text-align:left;white-space:normal;padding:3px 0}
 .instructions{color:var(--quiet);margin:-5px 0 14px}
 .story{display:grid;gap:14px}.story label{gap:6px}
 #review{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 #verifySteps{margin:12px 0 8px;padding-left:1.6em;line-height:1.6}
 #verifyFacts{color:#88271c;font-size:.91rem;margin:10px 0}
 #zoom:disabled{cursor:default}
-#fontsNotice{background:#fffaf5;border:1px solid #f0dbcb;border-radius:12px;max-width:410px;padding:12px 15px;margin:0 0 16px}
-#fontsNotice p{margin:3px 0}
-#fontStatus{display:block;color:#a4271c}
+#fontStatus{display:block;max-width:380px;color:#a4271c;font-size:.875rem;margin-bottom:8px}
+.moreActions{display:flex;align-items:center;justify-content:center;gap:18px;margin:-6px 0 6px;flex-wrap:wrap}
+.moreActions .link{font-weight:500;color:#8a5041;font-size:.85rem}
+.moreActions .link:disabled{color:#957d75}
+#dimensions{overflow-wrap:anywhere}
 #fontSelect,#savePpt{font-size:.875rem}
-#savePpt{margin:-5px 0 12px}
 #saveLabel{display:inline}
 #fontFiles{display:none}
 #dimensions{line-height:1.4;letter-spacing:0;text-align:center;margin:12px 0}
 .preview{--art-h:clamp(350px,calc(100svh - var(--header) - 255px),740px)}
-body[data-font="missing"] .preview{--art-h:clamp(330px,calc(100svh - var(--header) - 385px),640px)}
 @media(max-width:850px){
- .preview,body[data-font="missing"] .preview{--art-h:clamp(250px,min(132vw,calc(100svh - 242px - env(safe-area-inset-bottom))),610px)}
- #fontsNotice{margin-bottom:0}
- #savePpt{margin:0 0 10px}
+ .preview{--art-h:clamp(250px,min(132vw,calc(100svh - 242px - env(safe-area-inset-bottom))),610px)}
  .kind button{font-size:.98rem}
 }

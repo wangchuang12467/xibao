@@ -13,12 +13,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="门店喜报">
 <link rel="icon" type="image/svg+xml" href="brand.svg">
-<link href="style.css?v=4" rel="stylesheet">
+<link href="style.css?v=5" rel="stylesheet">
 <script defer src="export.js?v=4"></script>
-<script defer src="fonts.js?v=4"></script>
-<script defer src="layout.js?v=4"></script>
+<script defer src="fonts.js?v=5"></script>
+<script defer src="layout.js?v=5"></script>
 <script defer src="read.js?v=4"></script>
-<script defer src="app.js?v=4"></script>
+<script defer src="app.js?v=5"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -45,7 +45,6 @@
 <button id="sale" aria-pressed="true"><svg><use href="#bag"/></svg>门店成交</button><button id="redeem" aria-pressed="false"><svg><use href="#check"/></svg>团购核销</button>
 </div>
 <p class="policy">团购券售出时不出图，到店核销后再做喜报。</p>
-<button class="link" id="jumpFonts" hidden>缺少微软雅黑，可导出 PPTX 或载入字体 ›</button>
 <div class="rowhead"><h2>门店信息</h2><button class="link" id="import"><svg><use href="#paste"/></svg>粘贴订单</button></div>
 <div class="fields">
 <label class="wide">门店名称<input id="store" autocomplete="off" maxlength="44" placeholder="填写门店全名"></label>
@@ -81,14 +80,12 @@
 <div id="caption" hidden><h2 id="copyHeading">成交喜报文案</h2><p id="copy" tabindex="0"></p></div>
 </div>
 <div id="dimensions">1440 × 2560 px · 原版模板</div>
-<div id="fontsNotice" hidden>
-<strong>当前设备缺少微软雅黑，预览仅显示底图。</strong>
-<p>可导出保留原字体的 PPTX，在装有微软雅黑的设备上打开并另存为图片。也可在此载入本机的常规、粗体文件后保存 PNG。</p>
+<div class="moreActions">
+<button class="link" id="savePpt" disabled>导出原版 PPTX</button>
 <input id="fontFiles" type="file" accept=".ttf,.ttc" multiple hidden>
-<button class="link" id="fontSelect">载入本机字体</button>
-<span id="fontStatus" role="status"></span>
+<button class="link" id="fontSelect" hidden>载入本机微软雅黑</button>
 </div>
-<button class="link" id="savePpt" hidden>导出原版 PPTX</button>
+<span id="fontStatus" role="status"></span>
 <div class="actionDock">
 <div id="hint" role="status">正在加载喜报模板…</div>
 <div class="actions" role="group" aria-label="喜报操作" aria-describedby="hint">

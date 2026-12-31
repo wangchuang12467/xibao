@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id), value=id=>$(id).value.trim();
-let redeemed=false,hasFont=false,loaded=false,valid=false,dirty=false,snapshot=null,timer;
+let redeemed=false,fontMode='system',loaded=false,valid=false,dirty=false,snapshot=null,timer;
 const mobile=()=>matchMedia('(max-width:850px)').matches;
 const touch=()=>navigator.maxTouchPoints>0||mobile();
 function toast(message){clearTimeout(timer);$('toast').textContent=message;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3000)}
@@ -70,7 +70,7 @@ function compute(){
  if(all.some(t=>/[\u0000-\u001f\u2028\u2029\ufffd]|\p{Extended_Pictographic}/u.test(t)))problem||='模板文字请勿使用表情或特殊控制符。';
  if([...document.querySelectorAll('#editor input')].some(i=>!i.closest('[hidden]')&&i.maxLength>0&&i.value.length>i.maxLength))problem||='字段内容超长，请核对后再试。';
  if(!problem){
-   try{s.lines=ReportLayout.prepare(s,hasFont)}catch(e){problem=e.message}
+   try{s.lines=ReportLayout.prepare(s,fontMode)}catch(e){problem=e.message}
  }
  s.problem=problem;
  s.copy=problem?'':[
@@ -84,7 +84,7 @@ function compute(){
 function show(kind='picture'){
  $('zoom').hidden=kind!=='picture';$('caption').hidden=kind==='picture';
  for(const id of ['picture','words'])$(id).setAttribute('aria-pressed',String(kind===id));
- $('dimensions').textContent=kind==='picture'?(hasFont?'1440 × 2560 px · PNG':'百日千客 · 原版 PPTX'):'百日千客 · 成交喜报';
+ $('dimensions').textContent=kind==='picture'?'1440 × 2560 px · PNG · '+({yahei:'微软雅黑',noto:'Noto Sans SC',system:'系统黑体'})[fontMode]:'百日千客 · 成交喜报';
 }
 function needsReview(){return !$('confirmed').checked}
 function render(){
@@ -98,8 +98,8 @@ function render(){
  if(!valid)$('confirmed').checked=false;
  const reviewed=valid&&!needsReview();
  $('copy').textContent=reviewed?s.copy:'核实并确认门店、商品实收和客户经过后，文案会显示在这里。';
- $('zoom').disabled=$('magnify').hidden=!hasFont||!valid;
- ReportLayout.draw($('canvas'),reviewed&&hasFont?s.lines:null);
+ $('zoom').disabled=$('magnify').hidden=!valid;
+ ReportLayout.draw($('canvas'),reviewed?s.lines:null,fontMode);
  $('save').disabled=$('savePpt').disabled=$('copyText').disabled=!valid;
  $('hint').textContent=issue||(needsReview()?'请核对信息和客户经过，确认后生成喜报。':'成交 '+s.count+'  ·  实收 '+s.total+' 元');
  $('hint').className=dirty&&issue?'error':'';
@@ -250,11 +250,11 @@ function finishExport(kind){
  if(!canExport())return;
  if(kind==='copy')copy(snapshot.copy,'文案已复制');
  else if(kind==='ppt')powerPoint();
- else if(hasFont){if(kind==='zoom'||touch())enlarge();else save()}
+ else if(kind==='zoom'||touch())enlarge();else save()
 }
 $('copyText').onclick=()=>requestExport('copy');
 $('zoom').onclick=()=>requestExport('zoom');
-$('save').onclick=()=>requestExport(hasFont?'save':'ppt');
+$('save').onclick=()=>requestExport('save');
 $('savePpt').onclick=()=>requestExport('ppt');
 const filename=(ext='png')=>snapshot.store.replace(/[\\/:*?"<>|]/g,'')+'-百日千客成交喜报.'+ext;
 let pptFile=null;
@@ -288,7 +288,7 @@ function imageHelp(message){
  $('imageHelp').hidden=!message
 }
 function enlarge(){
- if(!hasFont||!canExport())return;
+ if(!canExport())return;
  const url=$('canvas').toDataURL('image/png');
  if(!url.startsWith('data:image/png')){toast('图片生成失败，请重试');return}
  $('large').src=url;
@@ -314,19 +314,19 @@ function enlarge(){
 }
 $('light').onclose=()=>{imageFile=null;$('large').removeAttribute('src')};
 $('imageShare').onclick=async()=>{
- if(!imageFile||!hasFont||!canExport())return;
+ if(!imageFile||!canExport())return;
  try{await navigator.share({files:[imageFile]})}
  catch(e){if(e.name!=='AbortError')imageHelp('无法打开系统分享，请长按图片保存或下载 PNG。')}
 };
 $('copyImage').onclick=async()=>{
- if(!imageFile||!hasFont||!canExport())return;
+ if(!imageFile||!canExport())return;
  try{
    await navigator.clipboard.write([new ClipboardItem({'image/png':imageFile})]);
    imageHelp('图片已复制，可以粘贴到聊天窗口。');
  }catch{imageHelp('无法复制图片，请长按图片保存或下载 PNG。')}
 };
 function save(){
- if(!hasFont||!canExport())return;
+ if(!canExport())return;
  const a=document.createElement('a');
  const blobURL=imageFile?URL.createObjectURL(imageFile):null;
  a.href=blobURL||($('light').open?$('large').src:$('canvas').toDataURL('image/png'));
@@ -337,27 +337,29 @@ function save(){
  else if(touch())imageHelp('若没有弹出下载提示，请长按海报保存。')
 }
 $('download').onclick=save;
-function setFonts(ok){
- hasFont=ok;
- document.body.dataset.font=ok?'available':'missing';
- $('fontsNotice').hidden=$('jumpFonts').hidden=ok;
- $('saveLabel').textContent=ok?'保存图片':'导出 PPTX';
- $('savePpt').hidden=!ok;
+function setFonts(mode){
+ fontMode=mode;
+ document.body.dataset.font=mode;
+ $('fontSelect').hidden=mode==='yahei';
  render();
 }
-$('jumpFonts').onclick=()=>{$('fontsNotice').scrollIntoView({block:'center'})};
 $('fontSelect').onclick=()=>$('fontFiles').click();
 $('fontFiles').onchange=async()=>{
  if(!$('fontFiles').files.length)return;
  $('fontStatus').textContent='正在核对字体…';$('fontSelect').disabled=true;
  try{
-   await ReportFonts.importFiles($('fontFiles').files);setFonts(true);toast('已载入微软雅黑常规和粗体。');
- }catch(e){$('fontStatus').textContent=e.message}
+   await ReportFonts.importFiles($('fontFiles').files);setFonts('yahei');$('fontStatus').textContent='';toast('已载入微软雅黑常规和粗体。');
+ }catch(e){$('fontStatus').textContent=e.message+' 仍可直接保存图片。'}
  finally{$('fontFiles').value='';$('fontSelect').disabled=false}
 };
 clearFields();
-Promise.all([ReportLayout.ready,ReportFonts.ready]).then(([,ok])=>{
- loaded=true;setFonts(ok);document.body.dataset.ready='1'
+// A slow font request must never block export. Keep a reviewed poster stable.
+const deadline=new Promise(resolve=>setTimeout(()=>resolve('system'),2400));
+Promise.all([ReportLayout.ready,Promise.race([ReportFonts.ready,deadline])]).then(([,mode])=>{
+ loaded=true;setFonts(mode);document.body.dataset.ready='1';
+ if(mode==='system')ReportFonts.ready.then(late=>{
+   if(fontMode==='system'&&late!=='system'&&needsReview()&&!$('verify').open)setFonts(late);
+ });
 }).catch(()=>{$('hint').textContent='模板加载失败，请刷新页面重试。';$('hint').className='error'});
 })();
 // Cache the blank application only, leaving the current order in memory.

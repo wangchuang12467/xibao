@@ -16,16 +16,12 @@ window.ReportLayout=(()=>{
    ['第 2 行经过',196,2124,1176,21,400,cream,'left',1],
    ['第 3 行经过',196,2238,1176,21,700,'#FFEA99','left',1]
  ];
- const font=f=>f[5]+' '+(f[4]*8/3)+'px "ReportYaHei"';
+ const font=(f,mode)=>f[5]+' '+(f[4]*8/3)+'px '+ReportFonts.stack(mode);
  const ctx=document.createElement('canvas').getContext('2d');
- function fit(text,f,available){
-   const [label,,,max,points,,,,rows]=f;
-   const px=points*8/3;
-   if(available)ctx.font=font(f);
-   // When the font is unavailable, only estimate line breaks for the editable
-   // PowerPoint. Never draw or export an image with a typographic substitute.
-   const width=t=>available?ctx.measureText(t).width:
-     Array.from(t).reduce((n,c)=>n+px*(!/^[\x20-\x7e]$/.test(c)?1:/[ .,ilI:]/.test(c)?.32:/[WM]/.test(c)?.98:/[A-Z]/.test(c)?.73:.62),0);
+ function fit(text,f,mode){
+   const [label,,,max,,,,,rows]=f;
+   ctx.font=font(f,mode);
+   const width=t=>ctx.measureText(t).width;
    if(width(text)<=max+.1)return text;
    if(rows===2){
      const chars=Array.from(text), candidates=[];
@@ -42,16 +38,16 @@ window.ReportLayout=(()=>{
    if(label==='门店全称')throw Error('门店全称超出原稿两行，请核对全名，不要截断。');
    throw Error(label+'超出原稿，请在保留事实的前提下精简文字。');
  }
- function prepare(s,available){
-   return [s.region,s.store,s.product,s.total,s.source,...s.steps].map((t,i)=>fit(t,fields[i],available));
+ function prepare(s,mode){
+   return [s.region,s.store,s.product,s.total,s.source,...s.steps].map((t,i)=>fit(t,fields[i],mode));
  }
- function draw(canvas,lines){
+ function draw(canvas,lines,mode){
    const c=canvas.getContext('2d');
    c.drawImage(image,0,0,1440,2560);
    if(!lines)return;
    lines.forEach((v,i)=>{
      const f=fields[i], [,x,y,,points,,color,align]=f;
-     c.fillStyle=color;c.textAlign=align;c.font=font(f);c.textBaseline='alphabetic';
+     c.fillStyle=color;c.textAlign=align;c.font=font(f,mode);c.textBaseline='alphabetic';
      const rows=v.split('\n'),leading=points*8/3*1.18;
      rows.forEach((line,n)=>{
        const m=c.measureText(line);

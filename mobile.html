@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="按门店核实的实际经过制作百日千客成交喜报，支持导出原版 PPTX。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>门店喜报 · 百日千客</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="门店喜报">
+<link rel="icon" type="image/svg+xml" href="brand.svg">
+<link href="style.css?v=5" rel="stylesheet">
+<script defer src="export.js?v=4"></script>
+<script defer src="fonts.js?v=5"></script>
+<script defer src="layout.js?v=5"></script>
+<script defer src="read.js?v=4"></script>
+<script defer src="app.js?v=5"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol viewBox="0 0 24 24" id="link"><path d="m9 15 6-6m-4-2 2.5-2.5a4.25 4.25 0 1 1 6 6L17 13m-4 4-2.5 2.5a4.25 4.25 0 1 1-6-6L7 11"/></symbol>
+<symbol viewBox="0 0 24 24" id="shield"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5l2.5 2.6L16 9"/></symbol>
+<symbol viewBox="0 0 24 24" id="paste"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8m-8 5h5"/><rect x="8" y="2" width="8" height="5" rx="2"/></symbol>
+<symbol viewBox="0 0 24 24" id="saveIcon"><path d="M4 4q0-1 1-1h11l5 5v11a2 2 0 0 1-2 2H5q-2 0-2-2V5q0-1 1-1M8 3v6h7V3M7 21v-8h10v8"/></symbol>
+<symbol viewBox="0 0 24 24" id="copyIcon"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5Q3 3 3 5v8a2 2 0 0 0 2 2"/></symbol>
+<symbol viewBox="0 0 24 24" id="post"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-5 5 5"/></symbol>
+<symbol viewBox="0 0 24 24" id="text"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+<symbol viewBox="0 0 24 24" id="zoomIn"><circle cx="10.5" cy="10.5" r="7.25"/><path d="M16 16l5 5M7.5 10.5h6m-3-3v6"/></symbol>
+<symbol viewBox="0 0 24 24" id="plus"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol viewBox="0 0 24 24" id="bag"><path d="M5 7h14l2 13q0 1-1 1H4q-1 0-1-1L5 7zM8 9V6a4 4 0 0 1 8 0v3"/></symbol>
+<symbol viewBox="0 0 24 24" id="check"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6zM9 12l2 2 4-4"/></symbol>
+</svg>
+<header><div class="bar">
+<div class="brand"><img alt="" src="brand.svg" width="38" height="38"><h1>门店喜报</h1><span>百日千客</span></div>
+<div class="tools"><span class="local"><svg><use href="#shield"/></svg>信息仅在本机处理</span>
+<button class="outline" id="share"><svg><use href="#link"/></svg>复制网址</button></div>
+</div></header>
+<main>
+<section class="form" id="editor" aria-label="编辑喜报" autocomplete="off">
+<div class="switch kind" role="group" aria-label="成交方式">
+<button id="sale" aria-pressed="true"><svg><use href="#bag"/></svg>门店成交</button><button id="redeem" aria-pressed="false"><svg><use href="#check"/></svg>团购核销</button>
+</div>
+<p class="policy">团购券售出时不出图，到店核销后再做喜报。</p>
+<div class="rowhead"><h2>门店信息</h2><button class="link" id="import"><svg><use href="#paste"/></svg>粘贴订单</button></div>
+<div class="fields">
+<label class="wide">门店名称<input id="store" autocomplete="off" maxlength="44" placeholder="填写门店全名"></label>
+<label>所属区域<input id="region" maxlength="15" value="浙江上海区域"></label>
+<label>客资来源<input id="source" maxlength="32" placeholder="核实后填写"></label>
+</div>
+<div class="rowhead second"><h2>实际成交商品</h2><small>只填门店实际收款</small></div>
+<div id="lines"></div>
+<button id="add"><svg><use href="#plus"/></svg>添加一笔</button>
+<div class="summary"><span id="count">实收合计</span><strong id="total">¥ —</strong><button id="clear">清空重填</button></div>
+<p id="note" hidden></p>
+<div class="rowhead second"><h2>客户到店经过</h2><small>三行均为必填</small></div>
+<p class="instructions">先向门店了解这位顾客的实际情况，再逐行填写。请勿填写姓名、电话、券码或订单号。</p>
+<div class="story">
+<label>1　顾客如何了解活动<input id="step1" autocomplete="off" maxlength="48" placeholder="通过什么渠道，了解到什么活动？"></label>
+<label>2　到店及核销情况<input id="step2" autocomplete="off" maxlength="48" placeholder="到店后如何选购或用券？"></label>
+<label>3　最终成交结果<input id="step3" autocomplete="off" maxlength="48" placeholder="最终购买了什么商品、多少件？"></label>
+<div id="redemption" hidden>
+<label>券名及抵扣规则<small>仅用于配套文案，不参与金额计算</small><input id="benefit" autocomplete="off" maxlength="60" placeholder="填写本次实际核销的券和适用规则"></label>
+<label class="checkline"><input type="checkbox" id="completed">已确认顾客到店，门店已完成本次核销</label>
+</div>
+</div>
+<label id="review" class="checkline"><input type="checkbox" id="confirmed"><span id="reviewText">我已向门店核实客户经过和成交信息</span></label>
+</section>
+<aside id="stage" aria-label="喜报预览">
+<div class="preview">
+<div class="nav" role="group" aria-label="预览内容">
+<button id="picture" aria-pressed="true"><svg><use href="#post"/></svg>海报预览</button>
+<button id="words" aria-pressed="false"><svg><use href="#text"/></svg>配套文案</button>
+</div>
+<div id="art">
+<button id="zoom" disabled aria-label="放大查看喜报"><canvas id="canvas" width="1440" height="2560"></canvas><span id="magnify" hidden><svg><use href="#zoomIn"/></svg></span></button>
+<div id="caption" hidden><h2 id="copyHeading">成交喜报文案</h2><p id="copy" tabindex="0"></p></div>
+</div>
+<div id="dimensions">1440 × 2560 px · 原版模板</div>
+<div class="moreActions">
+<button class="link" id="savePpt" disabled>导出原版 PPTX</button>
+<input id="fontFiles" type="file" accept=".ttf,.ttc" multiple hidden>
+<button class="link" id="fontSelect" hidden>载入本机微软雅黑</button>
+</div>
+<span id="fontStatus" role="status"></span>
+<div class="actionDock">
+<div id="hint" role="status">正在加载喜报模板…</div>
+<div class="actions" role="group" aria-label="喜报操作" aria-describedby="hint">
+<button id="jump" class="outline">看预览</button>
+<button id="save" class="primary" disabled><svg><use href="#saveIcon"/></svg><span id="saveLabel">保存图片</span></button>
+<button id="copyText" class="outline" disabled><svg><use href="#copyIcon"/></svg>复制文案</button>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<dialog id="importDialog"><div class="rowhead"><h2>粘贴订单</h2><button data-close aria-label="关闭">×</button></div>
+<p>请粘贴实际商品的订单信息。只卖出团购券时不做喜报。核销后请填门店实际成交商品和实收。可另起三行，用「第一步」「第二步」「第三步」加冒号填写已核实的经过。</p>
+<textarea id="raw" rows="6" maxlength="7000" autocomplete="off" placeholder="店名：门店全名&#10;产品：品牌、型号和商品名&#10;数量：实际数量和单位&#10;实收：实际收款金额"></textarea>
+<p id="warning" role="alert" hidden></p><div class="dialogButtons"><button class="outline" data-close>取消</button><button class="primary" id="apply">填入表单</button></div></dialog>
+<dialog id="warn"><h2>清空当前喜报？</h2><p>将清空本次门店、商品、来源和客户经过，仅保留所属区域。</p><div class="dialogButtons"><button class="outline" data-close>保留内容</button><button class="primary" id="erase">确认清空</button></div></dialog>
+<dialog id="verify" aria-labelledby="verifyTitle">
+<div class="rowhead"><h2 id="verifyTitle">核对喜报</h2><button data-close aria-label="关闭">×</button></div>
+<div id="verifyStore"></div>
+<div id="verifySource"></div>
+<ul id="verifyItems"></ul>
+<div class="verifyTotal"><span id="verifyCount"></span><strong id="verifyTotal"></strong></div>
+<ol id="verifySteps"></ol>
+<p id="verifyFacts"></p>
+<div class="dialogButtons"><button class="outline" id="editOrder">返回修改</button><button class="primary" id="approve">确认并保存</button></div>
+</dialog>
+<dialog id="fileDialog"><div class="rowhead"><h2>原版 PPTX</h2><button data-close aria-label="关闭">×</button></div>
+<p>文件保留原稿的微软雅黑、字号和颜色。在装有该字体的电脑上打开文件，即可另存为图片。</p>
+<p id="fileHelp" role="status">若微信未弹出下载提示，可用系统分享存储到「文件」。</p>
+<div class="imageActions"><button class="primary" id="sharePpt" hidden>系统分享</button><button id="downloadPpt" class="outline">下载 PPTX</button></div>
+</dialog>
+<dialog id="light" aria-labelledby="photoTitle">
+<div class="rowhead"><h2 id="photoTitle">高清预览</h2><button data-close aria-label="关闭">×</button></div>
+<img alt="喜报大图" id="large">
+<p id="imageHelp" role="status" hidden></p>
+<div class="imageActions">
+<button id="imageShare" class="primary" hidden>系统分享</button>
+<button id="copyImage" class="outline" hidden>复制图片</button>
+<button id="download" class="outline">下载 PNG</button>
+</div>
+</dialog>
+<dialog id="manual"><div class="rowhead"><h2>选择文字复制</h2><button data-close aria-label="关闭">×</button></div><textarea id="manualText" rows="7" readonly aria-label="复制内容"></textarea></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

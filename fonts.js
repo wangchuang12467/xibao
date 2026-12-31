@@ -13,10 +13,23 @@ window.ReportFonts=(()=>{
    return new FontFace(family,source,{style:'normal',weight:String(weight)}).load();
  }
  // Use only exact local face names. document.fonts.check can succeed with a fallback.
- const ready=Promise.resolve().then(()=>Promise.all([
+ const exact=Promise.resolve().then(()=>Promise.all([
    load('local("MicrosoftYaHei"),local("Microsoft YaHei"),local("微软雅黑")',400),
    load('local("MicrosoftYaHei-Bold"),local("Microsoft YaHei Bold"),local("微软雅黑 Bold"),local("微软雅黑 粗体")',700)
  ])).then(register).catch(()=>false);
+
+ // Load the two template weights from one locally hosted, OFL-licensed
+ // variable font. No store data or character list is sent to a font service.
+ const system='"PingFang SC","Noto Sans CJK SC","Microsoft YaHei","Heiti SC",sans-serif';
+ const stack=mode=>(mode==='yahei'?'"ReportYaHei",':mode==='noto'?'"ReportNotoSC",':'')+system;
+ const ready=exact.then(async ok=>{
+   if(ok)return 'yahei';
+   try{
+     const face=await new FontFace('ReportNotoSC','url("noto-sc.woff2") format("woff2")',{weight:'100 900'}).load();
+     document.fonts.add(face);
+     return 'noto';
+   }catch{return 'system'}
+ });
 
  function parse(buffer,found){
    const view=new DataView(buffer),u16=i=>view.getUint16(i),u32=i=>view.getUint32(i);
@@ -81,9 +94,9 @@ window.ReportFonts=(()=>{
    }
    if(!found.size)fail('未找到微软雅黑常规或粗体，请检查字体名称和字重。');
    if(found.size<2)fail('缺少微软雅黑'+(found.has(400)?'粗体（700）':'常规（400）')+'，请同时选择两种字体文件。');
-   await ready;
+   await exact;
    try{return register(await Promise.all([400,700].map(w=>load(found.get(w),w))))}
    catch{fail('浏览器无法加载这组字体，请换用完整的微软雅黑 TTF 或 TTC 文件。')}
  }
- return {ready,importFiles};
+ return {ready,stack,importFiles};
 })();
