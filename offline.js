@@ -1,10 +1,10 @@
 'use strict';
 // Only the fixed public assets of this app go into the cache.
 const prefix = 'men-dian-xibao-static-';
-const key = prefix+'2';
+const key = prefix+'3';
 const scope = self.registration.scope;
 const home = new URL('./',scope).href;
-const files = ['index.html','brand.svg','chevron.svg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','style.css?v=3','layout.js?v=2','read.js','app.js?v=3','sale.webp','poster-fast.woff2'].map(p=>new URL(p,scope).href);
+const files = ['index.html','brand.svg','chevron.svg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','style.css?v=4','export.js?v=4','fonts.js?v=4','layout.js?v=4','read.js?v=4','app.js?v=4'].map(p=>new URL(p,scope).href);
 // GitHub Pages also serves index.html at the extensionless address.
 const pages=new Set([home,files[0],new URL('index',scope).href]);
 self.addEventListener('install',event=>event.waitUntil((async()=>{

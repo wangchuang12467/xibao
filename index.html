@@ -6,19 +6,19 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="为门店制作成交和核销喜报，保存高清海报，复制配套文案。">
+<meta name="description" content="按门店核实的实际经过制作百日千客成交喜报，支持导出原版 PPTX。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>门店喜报 · 百日千客</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="门店喜报">
 <link rel="icon" type="image/svg+xml" href="brand.svg">
-<link rel="preload" href="poster-fast.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="sale.webp" as="image">
-<link href="style.css?v=3" rel="stylesheet">
-<script defer src="layout.js?v=2"></script>
-<script defer src="read.js"></script>
-<script defer src="app.js?v=3"></script>
+<link href="style.css?v=4" rel="stylesheet">
+<script defer src="export.js?v=4"></script>
+<script defer src="fonts.js?v=4"></script>
+<script defer src="layout.js?v=4"></script>
+<script defer src="read.js?v=4"></script>
+<script defer src="app.js?v=4"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -41,32 +41,34 @@
 </div></header>
 <main>
 <section class="form" id="editor" aria-label="编辑喜报" autocomplete="off">
-<div class="switch kind" role="group" aria-label="喜报类型">
-<button id="sale" aria-pressed="true"><svg><use href="#bag"/></svg>成交喜报</button><button id="redeem" aria-pressed="false"><svg><use href="#check"/></svg>核销喜报</button>
+<div class="switch kind" role="group" aria-label="成交方式">
+<button id="sale" aria-pressed="true"><svg><use href="#bag"/></svg>门店成交</button><button id="redeem" aria-pressed="false"><svg><use href="#check"/></svg>团购核销</button>
 </div>
+<p class="policy">团购券售出时不出图，到店核销后再做喜报。</p>
+<button class="link" id="jumpFonts" hidden>缺少微软雅黑，可导出 PPTX 或载入字体 ›</button>
 <div class="rowhead"><h2>门店信息</h2><button class="link" id="import"><svg><use href="#paste"/></svg>粘贴订单</button></div>
 <div class="fields">
 <label class="wide">门店名称<input id="store" autocomplete="off" maxlength="44" placeholder="填写门店全名"></label>
 <label>所属区域<input id="region" maxlength="15" value="浙江上海区域"></label>
-<label>客资来源<input id="source" maxlength="20" value="区域直播间"></label>
+<label>客资来源<input id="source" maxlength="32" placeholder="核实后填写"></label>
 </div>
-<div class="rowhead second"><h2>商品明细</h2><div class="switch types" role="group" aria-label="商品类型">
-<button id="goods" aria-pressed="true">家电</button><button id="ticket" aria-pressed="false">代金券</button></div></div>
-<div id="product">
+<div class="rowhead second"><h2>实际成交商品</h2><small>只填门店实际收款</small></div>
 <div id="lines"></div>
 <button id="add"><svg><use href="#plus"/></svg>添加一笔</button>
-</div>
-<div id="coupon" hidden>
-<label>商品名称<textarea id="voucher" rows="2" maxlength="48" placeholder="填写完整代金券名称"></textarea></label>
-<div class="voucherrow">
-<label>单张实付（元）<input id="price" inputmode="decimal" maxlength="10" placeholder="实付金额"></label>
-<label>单张面值（元）<input id="face" inputmode="decimal" maxlength="10" placeholder="抵扣金额"></label>
-<label>数量（张）<input id="tickets" inputmode="numeric" maxlength="4" placeholder="张数"></label>
-</div>
-</div>
 <div class="summary"><span id="count">实收合计</span><strong id="total">¥ —</strong><button id="clear">清空重填</button></div>
 <p id="note" hidden></p>
-<label id="review" hidden><input type="checkbox" id="confirmed"><span id="reviewText"></span></label>
+<div class="rowhead second"><h2>客户到店经过</h2><small>三行均为必填</small></div>
+<p class="instructions">先向门店了解这位顾客的实际情况，再逐行填写。请勿填写姓名、电话、券码或订单号。</p>
+<div class="story">
+<label>1　顾客如何了解活动<input id="step1" autocomplete="off" maxlength="48" placeholder="通过什么渠道，了解到什么活动？"></label>
+<label>2　到店及核销情况<input id="step2" autocomplete="off" maxlength="48" placeholder="到店后如何选购或用券？"></label>
+<label>3　最终成交结果<input id="step3" autocomplete="off" maxlength="48" placeholder="最终购买了什么商品、多少件？"></label>
+<div id="redemption" hidden>
+<label>券名及抵扣规则<small>仅用于配套文案，不参与金额计算</small><input id="benefit" autocomplete="off" maxlength="60" placeholder="填写本次实际核销的券和适用规则"></label>
+<label class="checkline"><input type="checkbox" id="completed">已确认顾客到店，门店已完成本次核销</label>
+</div>
+</div>
+<label id="review" class="checkline"><input type="checkbox" id="confirmed"><span id="reviewText">我已向门店核实客户经过和成交信息</span></label>
 </section>
 <aside id="stage" aria-label="喜报预览">
 <div class="preview">
@@ -75,15 +77,23 @@
 <button id="words" aria-pressed="false"><svg><use href="#text"/></svg>配套文案</button>
 </div>
 <div id="art">
-<button id="zoom" aria-label="放大查看喜报"><canvas id="canvas" width="1440" height="2560"></canvas><span><svg><use href="#zoomIn"/></svg></span></button>
+<button id="zoom" disabled aria-label="放大查看喜报"><canvas id="canvas" width="1440" height="2560"></canvas><span id="magnify" hidden><svg><use href="#zoomIn"/></svg></span></button>
 <div id="caption" hidden><h2 id="copyHeading">成交喜报文案</h2><p id="copy" tabindex="0"></p></div>
 </div>
-<div id="dimensions">1440 × 2560 px · PNG</div>
+<div id="dimensions">1440 × 2560 px · 原版模板</div>
+<div id="fontsNotice" hidden>
+<strong>当前设备缺少微软雅黑，预览仅显示底图。</strong>
+<p>可导出保留原字体的 PPTX，在装有微软雅黑的设备上打开并另存为图片。也可在此载入本机的常规、粗体文件后保存 PNG。</p>
+<input id="fontFiles" type="file" accept=".ttf,.ttc" multiple hidden>
+<button class="link" id="fontSelect">载入本机字体</button>
+<span id="fontStatus" role="status"></span>
+</div>
+<button class="link" id="savePpt" hidden>导出原版 PPTX</button>
 <div class="actionDock">
 <div id="hint" role="status">正在加载喜报模板…</div>
 <div class="actions" role="group" aria-label="喜报操作" aria-describedby="hint">
 <button id="jump" class="outline">看预览</button>
-<button id="save" class="primary" disabled><svg><use href="#saveIcon"/></svg>保存图片</button>
+<button id="save" class="primary" disabled><svg><use href="#saveIcon"/></svg><span id="saveLabel">保存图片</span></button>
 <button id="copyText" class="outline" disabled><svg><use href="#copyIcon"/></svg>复制文案</button>
 </div>
 </div>
@@ -91,17 +101,24 @@
 </aside>
 </main>
 <dialog id="importDialog"><div class="rowhead"><h2>粘贴订单</h2><button data-close aria-label="关闭">×</button></div>
-<p>可粘贴从截图提取的文字，或按下方格式填写。导入后请核对实收金额和数量。</p>
+<p>请粘贴实际商品的订单信息。只卖出团购券时不做喜报。核销后请填门店实际成交商品和实收。可另起三行，用「第一步」「第二步」「第三步」加冒号填写已核实的经过。</p>
 <textarea id="raw" rows="6" maxlength="7000" autocomplete="off" placeholder="店名：门店全名&#10;产品：品牌、型号和商品名&#10;数量：实际数量和单位&#10;实收：实际收款金额"></textarea>
 <p id="warning" role="alert" hidden></p><div class="dialogButtons"><button class="outline" data-close>取消</button><button class="primary" id="apply">填入表单</button></div></dialog>
-<dialog id="warn"><h2>清空当前喜报？</h2><p>将清空门店和商品信息，保留区域和客资来源。</p><div class="dialogButtons"><button class="outline" data-close>保留内容</button><button class="primary" id="erase">确认清空</button></div></dialog>
+<dialog id="warn"><h2>清空当前喜报？</h2><p>将清空本次门店、商品、来源和客户经过，仅保留所属区域。</p><div class="dialogButtons"><button class="outline" data-close>保留内容</button><button class="primary" id="erase">确认清空</button></div></dialog>
 <dialog id="verify" aria-labelledby="verifyTitle">
 <div class="rowhead"><h2 id="verifyTitle">核对喜报</h2><button data-close aria-label="关闭">×</button></div>
 <div id="verifyStore"></div>
 <div id="verifySource"></div>
 <ul id="verifyItems"></ul>
 <div class="verifyTotal"><span id="verifyCount"></span><strong id="verifyTotal"></strong></div>
+<ol id="verifySteps"></ol>
+<p id="verifyFacts"></p>
 <div class="dialogButtons"><button class="outline" id="editOrder">返回修改</button><button class="primary" id="approve">确认并保存</button></div>
+</dialog>
+<dialog id="fileDialog"><div class="rowhead"><h2>原版 PPTX</h2><button data-close aria-label="关闭">×</button></div>
+<p>文件保留原稿的微软雅黑、字号和颜色。在装有该字体的电脑上打开文件，即可另存为图片。</p>
+<p id="fileHelp" role="status">若微信未弹出下载提示，可用系统分享存储到「文件」。</p>
+<div class="imageActions"><button class="primary" id="sharePpt" hidden>系统分享</button><button id="downloadPpt" class="outline">下载 PPTX</button></div>
 </dialog>
 <dialog id="light" aria-labelledby="photoTitle">
 <div class="rowhead"><h2 id="photoTitle">高清预览</h2><button data-close aria-label="关闭">×</button></div>

@@ -3,7 +3,7 @@
   'use strict';
   const clean = value => String(value ?? '').normalize('NFKC').replace(/[\s\u200B-\u200D\uFEFF]/gu, '');
   const order = /^(?:交易)?订单(?:编号|号码?|[Ii1l][Dd0]|编码|流水号)/;
-  const received = /(?:订单实收(?:金额)?|实收金额|(?:订单|用户|客户|买家|顾客)?实付(?:金额)?|成交金额|核销金额|实付款|实际支付(?:金额)?|支付金额|实收)[:：]?/;
+  const received = /(?:订单实收(?:金额)?|实收金额|成交金额|实收)[:：]?/;
   const blocked = /(?:核销已退|核销已撤销|已撤销核销|已退款|退款成功|退款中|部分退款|待付款|待支付|未支付|未付款|已取消|已关闭|交易关闭|已作废)/;
   const privateLabel = /(?:订单(?:编号|号|[Ii1l][Dd]|编码)|券码|核销码|验证码|流水号|手机号|电话|收货地址|联系人|订单实收|实付金额|时间|日期)/;
   const brands = /小天鹅|美的|海信|海尔|格力|卡萨帝|统帅|华凌|松下|小米|科龙|西门子|飞利浦|苏泊尔|奥克斯|老板|方太|容声|东芝|博世|康佳|长虹|创维|美菱|万和|九阳|云米|华帝|TCL|COLMO|Midea|Haier/i;
@@ -98,7 +98,7 @@
       const id = (block[0]?.match(/(?:订单(?:编号|号码?|[Ii1l][Dd0]|编码))[:：]?(\d{8,})/) || [])[1];
       if (id && ids.has(id)) { notes.add('已跳过重复订单，请核对笔数。'); continue; }
       const amounts = block.map((t,k) => amountOf(t,block[k+1])).filter(value => value !== null);
-      if (!amounts.length) { notes.add('部分记录未识别到明确实收或实付金额，请手动核对。'); continue; }
+      if (!amounts.length) { notes.add('部分记录未识别到明确实收金额，请手动核对。'); continue; }
       if (amounts.length !== 1) { notes.add('同一记录出现多个金额，已跳过，请按订单分别粘贴。'); continue; }
       const amount = amounts[0];
       if (id) ids.add(id);
@@ -107,7 +107,7 @@
       items.push({ ...describe(details, notes), amount });
     }
     if (!store) notes.add('未能确定门店，请填写完整店名。');
-    if (kind === 'redeem') notes.add('已保留你选择的喜报类型。');
+    if (kind === 'redeem') notes.add('请向门店核实实际成交商品和到店经过。');
     return {store,kind,items,notes:[...notes]};
   }
   root.parseReportOCR = parseReportOCR;
